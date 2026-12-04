@@ -1,7 +1,7 @@
 {
   "name": "mini-code",
   "productName": "Mini Code",
-  "version": "0.1.25",
+  "version": "0.1.26",
   "description": "VS Code 스타일의 간단한 코드 편집기 (Electron + Monaco)",
   "author": "Mini Code authors",
   "main": "dist/main/main.js",
