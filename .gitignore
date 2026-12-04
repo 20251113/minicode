@@ -1,0 +1,19 @@
+# 설치하면 생기는 것
+node_modules/
+
+# 빌드 결과
+dist/
+release/
+
+# 디자인 작업 스크린샷 (내 컴퓨터 경로가 보일 수 있어 공개 저장소에 올리지 않음)
+docs/
+
+# 릴리스 설명 초안 (publish 때만 씀)
+release-notes.md
+
+# 기타
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.*

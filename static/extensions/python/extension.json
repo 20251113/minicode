@@ -1,0 +1,80 @@
+{
+  "id": "python",
+  "name": "Python",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "🐍",
+  "color": "#3776ab",
+  "description": "파이썬 파일(.py)을 인식하고 색을 입히고 실행해요. 자동완성, 오류 표시, 패키지(pip) 관리, 디버거, 오류 풀이까지.",
+  "highlights": [
+    "패키지(pip) 관리",
+    "가상환경(.venv)",
+    "디버거",
+    "오류 풀이"
+  ],
+  "languages": [
+    {
+      "id": "python",
+      "name": "Python",
+      "extensions": [
+        ".py",
+        ".pyw",
+        ".pyi"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".py",
+        ".pyw"
+      ],
+      "command": "{python} {file}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Python",
+      "command": "{python}",
+      "args": [
+        "--version"
+      ],
+      "install": {
+        "winget": "Python.Python.3.12",
+        "url": "https://www.python.org/downloads/",
+        "note": "설치할 때 'Add python.exe to PATH' 를 꼭 체크하세요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "python",
+    "label": "basedpyright"
+  },
+  "snippets": [
+    {
+      "language": "python",
+      "prefix": "main",
+      "body": "def main():\n\t$0\n\n\nif __name__ == \"__main__\":\n\tmain()\n",
+      "description": "main 함수 + 시작 코드"
+    },
+    {
+      "language": "python",
+      "prefix": "forr",
+      "body": "for ${1:i} in range(${2:10}):\n\t$0",
+      "description": "range 반복문"
+    },
+    {
+      "language": "python",
+      "prefix": "inputint",
+      "body": "${1:n} = int(input(\"${2:숫자를 입력하세요: }\"))",
+      "description": "정수 입력받기"
+    },
+    {
+      "language": "python",
+      "prefix": "withopen",
+      "body": "with open(\"${1:파일.txt}\", encoding=\"utf-8\") as f:\n\t${2:text} = f.read()$0",
+      "description": "파일 읽기"
+    }
+  ]
+}

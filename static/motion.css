@@ -1,0 +1,98 @@
+/* 처음 디자인(style.css, refresh.css, features.css) 위에 얹는 것: 확장팩 목록 + 움직임 */
+:root { --soft: color-mix(in srgb, var(--fg) 7%, transparent); --softer: color-mix(in srgb, var(--fg) 4%, transparent); }
+
+/* =====================================================================
+   확장팩 목록: 한 줄 행 + 스위치, 누르면 펼쳐서 자세히
+   ===================================================================== */
+.ext-section { padding: 14px 18px 6px; font-size: 11px; font-weight: 600; color: var(--muted); letter-spacing: 0; }
+.ext-card { margin: 0 8px 1px; padding: 0; background: transparent; border: none; font-size: 12.5px; }
+.ext-card.bad { background: transparent; }
+.ext-card.open { background: var(--softer); }
+.ext-card.flash { background: color-mix(in srgb, var(--ext-color) 16%, transparent); }
+.ext-head { display: flex; align-items: center; gap: 10px; padding: 8px 8px 8px 10px; cursor: pointer; outline: none; }
+.ext-card:not(.open) .ext-head:hover { background: var(--softer); }
+.ext-head:focus-visible { box-shadow: inset 0 0 0 1px var(--focus-border); }
+.ext-icon { width: 32px; height: 32px; font-size: 12px; background: color-mix(in srgb, var(--ext-color) 24%, transparent); }
+.ext-card.off .ext-icon { filter: grayscale(1); opacity: 0.55; }
+.ext-title { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ext-name { font-size: 13px; display: flex; align-items: center; gap: 6px; }
+.ext-card.off .ext-name { color: var(--muted); }
+.ext-tag { font-size: 10px; font-weight: 400; color: var(--muted); background: var(--soft); padding: 1px 5px; }
+.ext-sub { font-size: 11.5px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ext-card.bad .ext-sub { color: var(--error); }
+.ext-warn { color: #e5a54b; }
+.ext-warn:not(:empty)::before { content: ' · '; color: var(--muted); }
+
+/* 켜기/끄기 스위치 (각진 모양) */
+.ext-switch { position: relative; flex-shrink: 0; width: 34px; height: 18px; padding: 0; border: none; background: color-mix(in srgb, var(--fg) 18%, transparent); cursor: pointer; transition: background .15s; }
+.ext-switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 12px; height: 12px; background: var(--fg); transition: left .15s; }
+.ext-switch.on { background: var(--accent); }
+.ext-switch.on::after { left: 19px; background: var(--on-accent); }
+.ext-install { flex-shrink: 0; height: 26px; padding: 0 12px; border: none; background: var(--button-bg); color: var(--on-accent); cursor: pointer; font: inherit; font-size: 12px; font-weight: 600; }
+.ext-install:hover { background: var(--button-hover); }
+
+/* 펼친 내용 */
+.ext-body { padding: 0 12px 12px 52px; display: flex; flex-direction: column; gap: 8px; }
+.ext-desc { margin: 0; line-height: 1.55; color: var(--fg); }
+.ext-chips { margin: 0; gap: 4px; }
+.ext-chips span { border: none; background: var(--soft); color: var(--fg); padding: 2px 7px; }
+.ext-error { margin: 0; padding: 8px 10px; background: color-mix(in srgb, var(--error) 12%, transparent); }
+.ext-tools { margin: 0; gap: 6px; }
+.ext-tool { gap: 8px; }
+.ext-tool.missing { color: #e5a54b; }
+.ext-tool button { border: none; background: var(--soft); padding: 3px 10px; }
+.ext-tool button.primary { background: var(--button-bg); color: var(--on-accent); }
+.ext-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-top: 2px; }
+.ext-meta { flex: 1 1 100%; font-size: 11px; color: var(--muted); white-space: normal; }
+.ext-link { border: none; background: transparent; padding: 2px 0; color: var(--link); cursor: pointer; font: inherit; font-size: 12px; }
+.ext-link:hover { text-decoration: underline; }
+.ext-link.danger { color: var(--error); }
+
+/* =====================================================================
+   움직임: 빠르게 출발해 길게 미끄러지며 멈추는 곡선
+   (translate/scale 속성만 써서, 가운데 정렬용 transform 과 겹치지 않게 한다)
+   ===================================================================== */
+:root { --ease: cubic-bezier(.22, 1, .36, 1); }
+@keyframes mc-rise { from { opacity: 0; translate: 0 10px; filter: blur(4px); } }
+@keyframes mc-pop { from { opacity: 0; translate: 0 -6px; scale: .97; filter: blur(3px); } }
+@keyframes mc-unfold { from { opacity: 0; translate: 0 -8px; clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+
+#sidebar .view:not([hidden]) { animation: mc-rise .5s var(--ease); }
+.menu-dropdown, #ctx-menu:not([hidden]) { animation: mc-pop .3s var(--ease); transform-origin: top left; }
+.quick-pick:not([hidden]) { animation: mc-pop .35s var(--ease); }
+#terminal-panel:not([hidden]) { animation: mc-rise .45s var(--ease); }
+#welcome:not([hidden]) .wl-wrap { animation: mc-rise .7s var(--ease); }
+.toast { animation: mc-rise .45s var(--ease); }
+.ext-body { animation: mc-unfold .55s var(--ease); }
+
+.tree-item, .tab, .panel-tab, .status-btn, .tb-menu, .md-item, .ctx-item, .qo-item, .ext-head, .ext-card {
+  transition: background-color .25s var(--ease), color .25s var(--ease), box-shadow .25s var(--ease);
+}
+:where(#app, .setup-dialog) :where(button) { transition: background-color .25s var(--ease), color .25s var(--ease), border-color .25s var(--ease), scale .3s var(--ease); }
+:where(#app, .setup-dialog) :where(button:not(:disabled):active) { scale: .95; }
+.ext-switch { transition: background-color .3s var(--ease); }
+.ext-switch::after { transition: left .45s var(--ease); }
+
+/* 왼쪽 아이콘: 활성 표시가 아이콘 사이를 미끄러져 이동 (위치는 renderer.ts) */
+#activity-bar { position: relative; }
+#activity-bar .act { position: relative; z-index: 1; }
+#activity-bar .act.active { background: transparent; border-left-color: transparent; }
+#activity-bar svg[fill="none"] { fill: none; }
+#act-ind {
+  position: absolute; top: 0; left: 0; pointer-events: none;
+  width: var(--ind-w, 0); height: var(--ind-h, 0); translate: var(--ind-x, 0) var(--ind-y, 0);
+  background: var(--list-hover); box-shadow: inset 2px 0 0 var(--accent);
+  transition: translate .5s var(--ease), opacity .3s var(--ease);
+}
+#act-ind.no-anim { transition: none; }
+
+/* 잉크 테마는 버튼이 밝은색이라 글자를 어둡게 */
+:root[data-theme='ink'] :is(.ai-perm-buttons button.primary, #scm-commit, #scm-empty button, .qd-peek-head button.primary, .setup-dialog button.primary, .wl-logo) { color: var(--on-accent); }
+
+/* 좁은 사이드바에서 패키지 버튼이 잘리지 않게 */
+.pkg-foot { flex-wrap: wrap; }
+.pkg-foot button { flex: 1 1 auto; white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}

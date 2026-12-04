@@ -1,0 +1,46 @@
+Mini Code 공식 배포판 이용약관
+
+이 약관은 공식 저장소에서 배포하는 Mini Code 설치 파일, 포터블 실행 파일과 자동 업데이트
+(이하 "공식 배포판")에 적용됩니다. 설치하거나 실행하면 이 약관에 동의한 것으로 봅니다.
+
+Mini Code 의 소스 코드는 MIT 라이선스로 따로 공개되어 있습니다. 소스 코드를 직접 빌드해서
+쓰는 경우에는 이 약관이 아니라 MIT 라이선스(LICENSE)가 적용됩니다.
+
+1. 사용 허락
+   공식 배포판은 무료입니다. 개인, 업무, 교육 목적으로 원하는 만큼의 컴퓨터에 설치해 쓸 수 있습니다.
+
+2. 하면 안 되는 것
+   - 공식 배포판을 고치거나 다시 포장해서 "Mini Code" 이름이나 로고로 배포하는 것
+   - 공식 배포판인 것처럼 꾸며 다른 프로그램을 배포하는 것
+   - 공식 배포판을 유료로 판매하는 것
+   소스 코드를 고쳐 다른 이름으로 배포하는 것은 MIT 라이선스와 TRADEMARKS.md 에 따라 할 수 있습니다.
+
+3. 함께 들어 있는 프로그램
+   공식 배포판에는 Electron, Monaco Editor, xterm.js, basedpyright, Ruff 등 여러 오픈소스 프로그램이
+   들어 있습니다. 각 프로그램은 자기 라이선스를 따르며, 목록은 도움말 > 오픈소스 라이선스에서 볼 수 있습니다.
+
+4. 외부 서비스
+   AI 기능은 사용자가 넣은 API 키로 Anthropic 서비스에 연결하며, 그 사용에는 Anthropic 의 약관이
+   적용됩니다. 패키지 설치, 업데이트, GitHub 연동 등도 각 서비스의 약관을 따릅니다.
+   어떤 정보가 오가는지는 도움말 > 개인정보 안내에서 볼 수 있습니다.
+
+5. 보증하지 않음
+   공식 배포판은 "있는 그대로" 제공됩니다. 오류가 없거나 특정 목적에 맞는다고 보증하지 않습니다.
+   중요한 파일은 따로 백업해 주세요.
+
+6. 책임의 한계
+   관련 법이 허용하는 한도에서, 공식 배포판을 쓰거나 쓰지 못해 생긴 손해에 대해 개발자는 책임지지 않습니다.
+
+7. 업데이트와 약관 변경
+   공식 배포판은 새 버전을 자동으로 알려 줄 수 있습니다. 약관이 바뀌면 새 버전에 함께 넣어 배포합니다.
+
+---------------------------------------------------------------------------
+
+Mini Code Official Build License (English summary)
+
+Official builds of Mini Code (installer, portable executable and auto-updates) are free to use for
+personal, commercial and educational purposes. You may not redistribute modified official builds under
+the "Mini Code" name or logo, present other software as the official build, or sell the official build.
+The source code is separately available under the MIT License. Third-party components are licensed under
+their own terms (Help > Open Source Licenses). The software is provided "AS IS", without warranty of any
+kind, and to the extent permitted by law the authors are not liable for any damages arising from its use.

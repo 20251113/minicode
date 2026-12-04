@@ -1,0 +1,64 @@
+{
+  "id": "java",
+  "name": "Java",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "☕",
+  "color": "#e76f00",
+  "description": "Java 파일(.java)을 인식하고 색을 입혀요. 파일 하나짜리 프로그램은 컴파일 없이 바로 실행해요 (Java 11 이상).",
+  "highlights": [
+    "파일 하나 바로 실행",
+    "라이브러리 자동 설치 (Maven → lib)"
+  ],
+  "languages": [
+    {
+      "id": "java",
+      "name": "Java",
+      "extensions": [
+        ".java",
+        ".jav"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".java"
+      ],
+      "command": "java -cp 'lib/*' {file}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Java (JDK)",
+      "command": "java",
+      "args": [
+        "-version"
+      ],
+      "install": {
+        "winget": "EclipseAdoptium.Temurin.21.JDK",
+        "url": "https://adoptium.net/",
+        "note": "자동완성(언어 서버)을 쓰려면 Java 21 이상이 필요해요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "jdtls",
+    "label": "jdtls"
+  },
+  "snippets": [
+    {
+      "language": "java",
+      "prefix": "main",
+      "body": "public class ${1:Main} {\n\tpublic static void main(String[] args) {\n\t\t$0\n\t}\n}\n",
+      "description": "main 클래스"
+    },
+    {
+      "language": "java",
+      "prefix": "sout",
+      "body": "System.out.println($0);",
+      "description": "출력"
+    }
+  ]
+}

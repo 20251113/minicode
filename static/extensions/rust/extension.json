@@ -1,0 +1,155 @@
+{
+  "id": "rust",
+  "name": "Rust",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "🦀",
+  "color": "#dea584",
+  "description": "Rust 파일(.rs)을 인식하고 색을 입혀요. Cargo 프로젝트면 cargo run, 아니면 rustc 로 컴파일해서 실행해요.",
+  "highlights": [
+    "Cargo 프로젝트 자동 인식",
+    "crate 자동 설치 (cargo add)"
+  ],
+  "languages": [
+    {
+      "id": "rust",
+      "name": "Rust",
+      "extensions": [
+        ".rs"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".rs"
+      ],
+      "projectFile": "Cargo.toml",
+      "command": "cargo run"
+    },
+    {
+      "extensions": [
+        ".rs"
+      ],
+      "build": "rustc {file}",
+      "command": "{exe}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Rust (rustup)",
+      "command": "rustc",
+      "args": [
+        "--version"
+      ],
+      "install": {
+        "winget": "Rustlang.Rustup",
+        "url": "https://rustup.rs/",
+        "note": "Rust 는 Visual Studio C++ 빌드 도구도 필요할 수 있어요. 설치 프로그램의 안내를 따라 주세요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "rust-analyzer",
+    "label": "rust-analyzer"
+  },
+  "snippets": [
+    {
+      "language": "rust",
+      "prefix": "main",
+      "body": "fn main() {\n\t$0\n}\n",
+      "description": "main 함수"
+    },
+    {
+      "language": "rust",
+      "prefix": "forr",
+      "body": "for ${1:i} in ${2:0}..${3:10} {\n\t$0\n}",
+      "description": "범위 반복문"
+    },
+    {
+      "language": "rust",
+      "prefix": "readline",
+      "body": "let mut ${1:line} = String::new();\nstd::io::stdin().read_line(&mut ${1:line}).unwrap();\n$0",
+      "description": "한 줄 입력받기"
+    },
+    {
+      "language": "rust",
+      "prefix": "println",
+      "body": "println!(\"${1}\");$0",
+      "description": "줄바꿈하며 출력 (println!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "print",
+      "body": "print!(\"${1}\");$0",
+      "description": "출력 (print!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "eprintln",
+      "body": "eprintln!(\"${1}\");$0",
+      "description": "오류 출력 (eprintln!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "format",
+      "body": "format!(\"${1}\")$0",
+      "description": "문자열 만들기 (format!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "vec",
+      "body": "vec![${1}]$0",
+      "description": "벡터 만들기 (vec!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "dbg",
+      "body": "dbg!(${1});$0",
+      "description": "값 확인용 출력 (dbg!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "panic",
+      "body": "panic!(\"${1}\");$0",
+      "description": "프로그램 멈추기 (panic!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "assert",
+      "body": "assert!(${1});$0",
+      "description": "조건 확인 (assert!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "assert_eq",
+      "body": "assert_eq!(${1}, ${2});$0",
+      "description": "같은지 확인 (assert_eq!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "todo",
+      "body": "todo!()$0",
+      "description": "나중에 만들 자리 (todo!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "matches",
+      "body": "matches!(${1:value}, ${2:pattern})$0",
+      "description": "패턴 맞는지 (matches!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "write",
+      "body": "write!(${1:f}, \"${2}\")$0",
+      "description": "쓰기 (write!)"
+    },
+    {
+      "language": "rust",
+      "prefix": "writeln",
+      "body": "writeln!(${1:f}, \"${2}\")$0",
+      "description": "줄바꿈하며 쓰기 (writeln!)"
+    }
+  ]
+}

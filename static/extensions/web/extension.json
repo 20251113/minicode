@@ -1,0 +1,71 @@
+{
+  "id": "web",
+  "name": "Web (HTML / CSS)",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "🌐",
+  "color": "#e34c26",
+  "description": "HTML, CSS, SCSS 파일을 인식하고 색을 입혀요. HTML 을 실행하면 기본 브라우저로 열어요.",
+  "highlights": [
+    "브라우저로 열기"
+  ],
+  "languages": [
+    {
+      "id": "html",
+      "name": "HTML",
+      "extensions": [
+        ".html",
+        ".htm",
+        ".xhtml"
+      ],
+      "grammar": "builtin"
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "extensions": [
+        ".css"
+      ],
+      "grammar": "builtin"
+    },
+    {
+      "id": "scss",
+      "name": "SCSS",
+      "extensions": [
+        ".scss"
+      ],
+      "grammar": "builtin"
+    },
+    {
+      "id": "less",
+      "name": "Less",
+      "extensions": [
+        ".less"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".html",
+        ".htm",
+        ".xhtml"
+      ],
+      "command": "Start-Process {file}"
+    }
+  ],
+  "tools": [],
+  "languageServer": {
+    "builtin": "monaco",
+    "label": "내장 HTML/CSS 엔진"
+  },
+  "snippets": [
+    {
+      "language": "html",
+      "prefix": "html5",
+      "body": "<!DOCTYPE html>\n<html lang=\"ko\">\n<head>\n\t<meta charset=\"UTF-8\">\n\t<meta name=\"viewport\" content=\"width=device-width, initial-scale=1.0\">\n\t<title>${1:제목}</title>\n</head>\n<body>\n\t$0\n</body>\n</html>\n",
+      "description": "HTML 기본 뼈대"
+    }
+  ]
+}

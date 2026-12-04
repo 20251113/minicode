@@ -1,0 +1,87 @@
+{
+  "name": "mini-code",
+  "productName": "Mini Code",
+  "version": "0.1.25",
+  "description": "VS Code 스타일의 간단한 코드 편집기 (Electron + Monaco)",
+  "author": "Mini Code authors",
+  "main": "dist/main/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "npm run build && electron .",
+    "icon": "node build/make-icon.js",
+    "dist": "npm run build && node build/release-prep.js && node build/notices.js && electron-builder --win && node build/release-done.js",
+    "dist:dir": "npm run build && electron-builder --win --dir",
+    "publish": "node build/publish.js"
+  },
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^45.5.0",
+    "electron-builder": "^26.18.0",
+    "typescript": "^7.0.2"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.16.0",
+    "@astral-sh/ruff-wasm-nodejs": "^0.17.6",
+    "@lydell/node-pty": "^1.2.0-beta.18",
+    "@xterm/addon-fit": "^0.11.0",
+    "@xterm/xterm": "^6.0.0",
+    "basedpyright": "^1.40.2",
+    "marked": "^18.4.0",
+    "monaco-editor": "0.52.2"
+  },
+  "build": {
+    "appId": "com.minicode.editor",
+    "productName": "Mini Code",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist/**/*.js",
+      "static/**/*",
+      "package.json",
+      "LICENSE",
+      "TRADEMARKS.md",
+      "!node_modules/monaco-editor/{esm,dev}/**",
+      "!node_modules/monaco-editor/min-maps/**",
+      "!**/*.map",
+      "!**/*.d.ts"
+    ],
+    "asarUnpack": [
+      "node_modules/@lydell/**",
+      "node_modules/basedpyright/**"
+    ],
+    "npmRebuild": false,
+    "win": {
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Mini Code",
+      "artifactName": "MiniCode-Setup-${version}.${ext}",
+      "license": "build/eula.txt"
+    },
+    "portable": {
+      "artifactName": "MiniCode-Portable-${version}.${ext}"
+    }
+  },
+  "miniCode": {
+    "updateRepo": "20251113/minicode"
+  }
+}

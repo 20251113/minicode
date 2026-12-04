@@ -1,0 +1,70 @@
+{
+  "id": "go",
+  "name": "Go",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "Go",
+  "color": "#00add8",
+  "description": "Go 파일(.go)을 인식하고 색을 입혀요. go.mod 가 있으면 프로젝트 전체를, 없으면 파일 하나를 go run 으로 실행해요.",
+  "highlights": [
+    "go.mod 프로젝트 자동 인식",
+    "라이브러리 자동 설치 (go get)"
+  ],
+  "languages": [
+    {
+      "id": "go",
+      "name": "Go",
+      "extensions": [
+        ".go"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".go"
+      ],
+      "projectFile": "go.mod",
+      "command": "go run ."
+    },
+    {
+      "extensions": [
+        ".go"
+      ],
+      "command": "go run {file}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Go",
+      "command": "go",
+      "args": [
+        "version"
+      ],
+      "install": {
+        "winget": "GoLang.Go",
+        "url": "https://go.dev/dl/",
+        "note": "자동완성은 터미널에서 'go install golang.org/x/tools/gopls@latest' 로 켤 수 있어요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "gopls",
+    "label": "gopls"
+  },
+  "snippets": [
+    {
+      "language": "go",
+      "prefix": "main",
+      "body": "package main\n\nimport \"fmt\"\n\nfunc main() {\n\t$0\n}\n",
+      "description": "main 패키지"
+    },
+    {
+      "language": "go",
+      "prefix": "pf",
+      "body": "fmt.Println($0)",
+      "description": "출력"
+    }
+  ]
+}

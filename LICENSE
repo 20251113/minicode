@@ -1,0 +1,34 @@
+이 저장소의 소스 코드는 아래 MIT 라이선스를 따릅니다.
+단, "Mini Code" 이름과 로고(build/icon.png 및 그 파생 이미지)는 이 라이선스에 포함되지 않습니다.
+자세한 내용은 TRADEMARKS.md 를 보세요.
+공식 배포판(설치 파일·포터블·자동 업데이트)은 별도의 이용약관(static/legal/EULA.txt)을 따릅니다.
+
+The source code in this repository is licensed under the MIT License below.
+The "Mini Code" name and logo (build/icon.png and images derived from it) are NOT
+covered by this license. See TRADEMARKS.md.
+Official builds (installer, portable and auto-updates) are distributed under a
+separate license (static/legal/EULA.txt).
+
+-------------------------------------------------------------------------------
+
+MIT License
+
+Copyright (c) 2026 Mini Code authors
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

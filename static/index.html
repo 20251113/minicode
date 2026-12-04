@@ -1,0 +1,447 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; font-src 'self' data:; worker-src 'self' blob: data:; img-src 'self' data: blob: file: https: http:" />
+  <title>Mini Code</title>
+  <script>
+    // 저장된 테마 색을 스크립트 로딩 전에 바로 적용 (깜빡임 방지)
+    try {
+      var saved = JSON.parse(localStorage.getItem('mini-code.theme-vars') || 'null');
+      if (saved) {
+        for (var k in saved.vars) document.documentElement.style.setProperty('--' + k, saved.vars[k]);
+        document.documentElement.style.colorScheme = saved.scheme;
+      }
+    } catch (e) {}
+  </script>
+  <link rel="stylesheet" href="../node_modules/@xterm/xterm/css/xterm.css" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="refresh.css" />
+  <link rel="stylesheet" href="features.css" />
+  <link rel="stylesheet" href="motion.css" />
+</head>
+<body>
+  <header id="titlebar">
+    <svg class="tb-icon" viewBox="0 0 16 16"><rect width="16" height="16" rx="3" fill="#1f7fd6"/><path d="M6 5 3.5 8 6 11M10 5l2.5 3-2.5 3M8.8 4.5 7.2 11.5" stroke="#fff" stroke-width="1.3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <nav id="tb-menus"></nav>
+    <div id="tb-title"></div>
+  </header>
+  <div id="app">
+    <nav id="activity-bar" aria-label="보기 전환">
+      <button class="act active" data-view="explorer" title="탐색기 (Ctrl+Shift+E)">
+        <svg viewBox="0 0 24 24"><path d="M17.5 0h-9L7 1.5V6H2.5L1 7.5v15.07L2.5 24h12.07L16 22.57V18h4.7l1.3-1.43V4.5L17.5 0zm0 2.12 2.38 2.38H17.5V2.12zm-3 20.38h-12v-15H7v9.07L8.5 18h6v4.5zm6-6h-12v-15H16V6h4.5v10.5z"/></svg>
+      </button>
+      <button class="act" data-view="search" title="검색 (Ctrl+Shift+F)">
+        <svg viewBox="0 0 24 24"><path d="M15.25 0a8.25 8.25 0 0 0-6.18 13.72L1 22.88l1.12 1 8.05-9.12A8.251 8.251 0 1 0 15.25.01V0zm0 15a6.75 6.75 0 1 1 0-13.5 6.75 6.75 0 0 1 0 13.5z"/></svg>
+      </button>
+      <button class="act" data-view="scm" title="소스 제어 (Ctrl+Shift+G)">
+        <svg viewBox="0 0 24 24"><path d="M21 7.5a3 3 0 1 0-3.75 2.9v.6a1.5 1.5 0 0 1-1.5 1.5h-4.5c-.55 0-1.06.15-1.5.4V7.4a3 3 0 1 0-1.5 0v9.2a3 3 0 1 0 1.5 0V15a1.5 1.5 0 0 1 1.5-1.5h4.5a3 3 0 0 0 3-3v-.6A3 3 0 0 0 21 7.5zM7.5 4.5a1.5 1.5 0 1 1 3 0 1.5 1.5 0 0 1-3 0zm3 15a1.5 1.5 0 1 1-3 0 1.5 1.5 0 0 1 3 0zM18 9a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3z"/></svg>
+        <span class="act-badge" id="scm-badge" hidden></span>
+      </button>
+      <button class="act" data-view="outline" title="개요 (Ctrl+Shift+O 는 기호로 이동)">
+        <svg viewBox="0 0 24 24"><path d="M3 4h3v3H3zM8 5h13v1.5H8zM6 10.5h3v3H6zM11 11.25h10v1.5H11zM6 17h3v3H6zM11 17.75h10v1.5H11z"/></svg>
+      </button>
+      <button class="act" data-view="debug" title="실행 및 디버그 (Ctrl+Shift+D)">
+        <svg viewBox="0 0 24 24"><path d="M7 3.5v17l13-8.5L7 3.5zm1.5 2.77L17.3 12l-8.8 5.73V6.27z"/><circle cx="18.5" cy="19" r="3.2"/></svg>
+      </button>
+      <button class="act" data-view="history" title="기록 (저장할 때마다 남는 자동 기록 + 커밋)">
+        <svg viewBox="0 0 24 24"><path d="M12 2.25A9.75 9.75 0 0 0 2.6 9.4L1.5 8.3v4.2h4.2L3.98 10.8A8.25 8.25 0 1 1 3.75 12h-1.5A9.75 9.75 0 1 0 12 2.25zM11.25 6.75v6.06l4.22 4.22 1.06-1.06-3.78-3.78V6.75h-1.5z"/></svg>
+      </button>
+      <button class="act" data-view="pkg" title="Python 패키지">
+        <svg viewBox="0 0 24 24"><path d="M12 1.6 2.5 6.4v11.2l9.5 4.8 9.5-4.8V6.4L12 1.6zm0 1.7 7.6 3.8L12 10.9 4.4 7.1 12 3.3zM4 8.4l7.25 3.65v8.4L4 16.8V8.4zm8.75 12.05v-8.4L20 8.4v8.4l-7.25 3.65z"/></svg>
+      </button>
+      <button class="act" data-view="ext" title="확장팩 (언어 추가)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="7.5" width="6.5" height="6.5"/><rect x="3" y="14" width="6.5" height="6.5"/><rect x="9.5" y="14" width="6.5" height="6.5"/><rect x="14.4" y="3.4" width="6" height="6" transform="rotate(45 17.4 6.4)"/></svg>
+      </button>
+      <button class="act" data-view="ai" title="AI 도우미 (Ctrl+Alt+I)">
+        <svg viewBox="0 0 24 24"><path d="M10 2.5l1.6 4.4 4.4 1.6-4.4 1.6L10 14.5l-1.6-4.4L4 8.5l4.4-1.6L10 2.5zm0 4.3-.5 1.2-1.2.5 1.2.5.5 1.2.5-1.2 1.2-.5-1.2-.5L10 6.8zM17.5 12l1 2.5 2.5 1-2.5 1-1 2.5-1-2.5-2.5-1 2.5-1 1-2.5zM6 16l.75 1.75L8.5 18.5l-1.75.75L6 21l-.75-1.75L3.5 18.5l1.75-.75L6 16z"/></svg>
+      </button>
+      <span class="act-spacer"></span>
+      <button class="act" id="act-theme" data-cmd="pick-theme" title="색 테마 (Ctrl+Alt+T)">
+        <svg viewBox="0 0 24 24"><path d="M12 1.5a10.5 10.5 0 0 0 0 21c1.24 0 2-.86 2-1.9 0-.5-.2-.95-.5-1.3-.3-.34-.48-.77-.48-1.26 0-1.04.84-1.88 1.88-1.88h2.2A5.4 5.4 0 0 0 22.5 10.8C22.5 5.6 17.8 1.5 12 1.5zm0 1.5c5.08 0 9 3.5 9 7.8a3.9 3.9 0 0 1-3.9 3.9h-2.2a3.38 3.38 0 0 0-2.5 5.64c.08.1.12.2.12.3 0 .22-.1.36-.5.36a9 9 0 0 1-.02-18zM6.75 10.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3-4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm4.5 0a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3zm3 4.5a1.5 1.5 0 1 0 0 3 1.5 1.5 0 0 0 0-3z"/></svg>
+        </button>
+      <button class="act" id="act-settings" data-cmd="open-settings" title="설정 (Ctrl+,)">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
+    </nav>
+    <aside id="sidebar">
+     <div class="view" id="view-explorer">
+      <div class="side-header">탐색기</div>
+      <div id="folder-title" class="folder-title">
+        <span class="name">열린 폴더 없음</span>
+        <span class="ex-actions">
+          <button id="ex-new-file" title="새 파일">
+            <svg viewBox="0 0 16 16"><path d="M9.5 1.5H4a.5.5 0 0 0-.5.5v12a.5.5 0 0 0 .5.5h4.5v-1h-4v-11h4v3.5H12V8h1V5L9.5 1.5zM9.5 3l2 2h-2V3zM12 9v2h-2v1h2v2h1v-2h2v-1h-2V9h-1z"/></svg>
+          </button>
+          <button id="ex-new-folder" title="새 폴더">
+            <svg viewBox="0 0 16 16"><path d="M7 3.5 6 2.5H1.5v11H8v-1H2.5v-6h11V8h1V3.5H7zm-4.5 2v-2h3.1l1 1h6.9v1h-11zM12 9v2h-2v1h2v2h1v-2h2v-1h-2V9h-1z"/></svg>
+          </button>
+          <button id="ex-refresh" title="새로고침">
+            <svg viewBox="0 0 16 16"><path d="M13.5 2.5v3.5H10V5h1.9A5 5 0 1 0 13 8h1a6 6 0 1 1-1.5-4V2.5h1z"/></svg>
+          </button>
+          <button id="ex-collapse" title="모두 접기">
+            <svg viewBox="0 0 16 16"><path d="M3 2.5h8a.5.5 0 0 1 .5.5v1h1V3A1.5 1.5 0 0 0 11 1.5H3A1.5 1.5 0 0 0 1.5 3v8A1.5 1.5 0 0 0 3 12.5h1v-1H3a.5.5 0 0 1-.5-.5V3a.5.5 0 0 1 .5-.5zM6 5h7.5A1.5 1.5 0 0 1 15 6.5v7a1.5 1.5 0 0 1-1.5 1.5h-7A1.5 1.5 0 0 1 5 13.5v-7A1.5 1.5 0 0 1 6.5 5zm0 1.5v7a.5.5 0 0 0 .5.5h7a.5.5 0 0 0 .5-.5v-7a.5.5 0 0 0-.5-.5h-7a.5.5 0 0 0-.5.5zM7.5 9.5h5v1h-5z"/></svg>
+          </button>
+        </span>
+      </div>
+      <div id="tree-wrap" tabindex="0">
+        <div id="tree"></div>
+        <div class="tree-empty">
+          <p>아직 폴더를 열지 않았습니다.</p>
+          <button data-cmd="open-folder">폴더 열기</button>
+        </div>
+      </div>
+     </div>
+
+     <div class="view" id="view-search" hidden>
+      <div class="side-header search-header">
+        <span>검색</span>
+        <span class="spacer"></span>
+        <button id="sr-clear" title="검색 지우기">✕</button>
+        <button id="sr-collapse" title="모두 접기/펼치기">⊟</button>
+      </div>
+      <div class="search-box">
+        <button id="sr-toggle-replace" title="바꾸기 열기/닫기">›</button>
+        <div class="search-inputs">
+          <div class="sr-input">
+            <input id="sr-query" placeholder="검색" spellcheck="false" />
+            <button class="opt" id="sr-case" title="대/소문자 구분">Aa</button>
+            <button class="opt" id="sr-word" title="단어 단위로"><u>ab</u></button>
+            <button class="opt" id="sr-regex" title="정규식 사용">.*</button>
+          </div>
+          <div class="sr-input" id="sr-replace-wrap" hidden>
+            <input id="sr-replace" placeholder="바꾸기 (Ctrl+Enter: 모두 바꾸기)" spellcheck="false" />
+            <button class="opt" id="sr-replace-all" title="모두 바꾸기">⇄</button>
+          </div>
+        </div>
+      </div>
+      <div class="sr-more-row"><button id="sr-more" title="검색 세부 정보 토글">⋯</button></div>
+      <div id="sr-filters" hidden>
+        <label>포함할 파일</label>
+        <div class="sr-input"><input id="sr-include" placeholder="예: *.ts, src/**" spellcheck="false" /></div>
+        <label>제외할 파일</label>
+        <div class="sr-input"><input id="sr-exclude" placeholder="예: dist, *.min.js" spellcheck="false" /></div>
+      </div>
+      <div id="sr-summary"></div>
+      <div id="sr-results"></div>
+     </div>
+     <div class="view" id="view-scm" hidden>
+      <div class="side-header search-header">
+        <span>소스 제어</span>
+        <span class="spacer"></span>
+        <button id="scm-pull" title="풀 (원격의 새 커밋 받기)">⇣</button>
+        <button id="scm-push" title="푸시 (내 커밋 올리기)">⇡</button>
+        <button id="scm-more" title="더 보기">⋯</button>
+        <button id="scm-refresh" title="새로고침">⟳</button>
+      </div>
+      <div id="scm-repo" hidden>
+        <button id="scm-branch" title="브랜치 바꾸기/만들기"></button>
+        <div id="scm-commit-box">
+          <textarea id="scm-message" rows="2" placeholder="커밋 메시지 (Ctrl+Enter: 커밋)" spellcheck="false"></textarea>
+          <button id="scm-commit">✓ 커밋</button>
+        </div>
+        <div id="scm-lists"></div>
+      </div>
+      <div id="scm-empty"></div>
+     </div>
+     <div class="view" id="view-outline" hidden>
+      <div class="side-header search-header">
+        <span>개요</span>
+        <span class="spacer"></span>
+        <button id="ol-collapse" title="모두 접기/펼치기">⊟</button>
+      </div>
+      <div class="ol-filter-wrap"><input id="outline-filter" placeholder="기호 필터" spellcheck="false" /></div>
+      <div id="outline-list"></div>
+     </div>
+     <div class="view" id="view-history" hidden>
+      <div class="side-header search-header">
+        <span>기록</span>
+        <span class="spacer"></span>
+        <button id="hist-refresh" title="새로 고침">↻</button>
+      </div>
+      <div id="hist-scope">
+        <button data-scope="file">이 파일</button>
+        <button data-scope="project">프로젝트 전체</button>
+      </div>
+      <div id="hist-target"></div>
+      <div id="hist-list"></div>
+     </div>
+     <div class="view" id="view-ext" hidden>
+      <div class="side-header search-header">
+        <span>확장팩</span>
+        <span class="spacer"></span>
+        <button id="ext-guide" title="확장팩 만드는 법 (튜토리얼)">?</button>
+        <button id="ext-new" title="새 확장팩 만들기">＋</button>
+        <button id="ext-import" title="확장팩 가져오기 (.minipack)">⤓</button>
+        <button id="ext-more" title="더 보기">⋯</button>
+      </div>
+      <div class="ext-search"><input id="ext-filter" placeholder="언어나 확장자로 찾기 (예: rust, .cpp)" spellcheck="false"></div>
+      <div id="ext-list"></div>
+     </div>
+     <div class="view" id="view-pkg" hidden>
+      <div class="side-header search-header">
+        <span>Python 패키지</span>
+        <span class="spacer"></span>
+        <button id="pkg-refresh" title="새로 고침">↻</button>
+      </div>
+      <div id="pkg-env"></div>
+      <div class="pkg-search-wrap"><input id="pkg-search" placeholder="패키지 찾기 (Enter: PyPI 에서 검색)" spellcheck="false" /></div>
+      <div id="pkg-found" hidden></div>
+      <div id="pkg-busy" hidden></div>
+      <div id="pkg-list"></div>
+      <div class="pkg-foot">
+        <button id="pkg-req-install" title="requirements.txt 에 적힌 패키지를 모두 설치">requirements.txt로 설치</button>
+        <button id="pkg-req-save" title="지금 설치된 패키지 목록을 requirements.txt 에 저장">목록 저장</button>
+      </div>
+     </div>
+     <div class="view" id="view-debug" hidden>
+      <div class="side-header search-header">
+        <span>실행 및 디버그</span>
+        <span class="spacer"></span>
+        <button data-cmd="clear-breakpoints" title="모든 중단점 삭제">⊗</button>
+      </div>
+      <div id="dbg-start-box">
+        <button id="dbg-start-btn" data-cmd="debug-start">▶ 디버깅 시작</button>
+        <p>Python 파일을 열고 <b>F5</b> 를 누르세요. 줄 번호 왼쪽을 클릭하거나 <b>F9</b> 로 중단점을 놓을 수 있습니다.</p>
+      </div>
+      <div id="dbg-sections">
+        <div class="dbg-sec" data-sec="vars"><div class="dbg-sec-title">변수</div><div class="dbg-sec-body" id="dbg-vars"></div></div>
+        <div class="dbg-sec" data-sec="watch"><div class="dbg-sec-title">조사식</div><div class="dbg-sec-body"><div id="dbg-watch"></div><input id="dbg-watch-input" placeholder="+ 식 추가 (Enter)" spellcheck="false" /></div></div>
+        <div class="dbg-sec" data-sec="stack"><div class="dbg-sec-title">호출 스택</div><div class="dbg-sec-body" id="dbg-stack"></div></div>
+        <div class="dbg-sec" data-sec="bps"><div class="dbg-sec-title">중단점</div><div class="dbg-sec-body" id="dbg-bps"></div></div>
+      </div>
+     </div>
+     <div class="view" id="view-ai" hidden>
+      <div class="side-header search-header">
+        <span>AI 도우미</span>
+        <span class="spacer"></span>
+        <button id="ai-history-btn" title="지난 대화">🕘</button>
+        <button id="ai-new" title="새 대화">＋</button>
+      </div>
+      <div id="ai-history" hidden></div>
+      <div id="ai-messages"></div>
+      <div id="ai-progress" hidden></div>
+      <div id="ai-compose">
+        <div id="ai-context">
+          <label title="열려 있는 파일(선택한 부분이 있으면 그 부분도)을 질문과 함께 보냅니다"><input type="checkbox" id="ai-include" checked /> 현재 파일 포함</label>
+          <span id="ai-ctx-name"></span>
+        </div>
+        <textarea id="ai-input" rows="3" placeholder="질문하기 (Enter: 보내기, Shift+Enter: 줄바꿈)" spellcheck="false"></textarea>
+        <div class="ai-actions">
+          <span id="ai-model-label"></span>
+          <span id="ai-usage" hidden></span>
+          <button id="ai-send">보내기</button>
+        </div>
+      </div>
+     </div>
+    </aside>
+    <div id="sidebar-splitter" title="드래그해서 너비 조절 (더블클릭: 기본값)"></div>
+
+    <main id="main">
+      <div id="editor-area">
+        <div id="diff-view" hidden>
+          <div class="diff-head">
+            <span id="diff-title"></span>
+            <span class="spacer"></span>
+            <button id="diff-prev" title="이전 변경 (Shift+F7)">↑</button>
+            <button id="diff-next" title="다음 변경 (F7)">↓</button>
+            <button id="diff-inline" title="한 화면으로 / 나란히 보기">⇆</button>
+            <button id="diff-apply" class="primary" hidden title="오른쪽 제안을 편집기에 적용 (Ctrl+Z 로 취소 가능)">✓ 이 제안 적용</button>
+            <button id="diff-open" title="파일 열기">파일 열기</button>
+            <button id="diff-close" title="닫기 (Esc)">✕</button>
+          </div>
+          <div id="diff-editor"></div>
+        </div>
+        <div id="dbg-toolbar" hidden>
+          <span class="dbg-grip" title="끌어서 옮기기">⋮⋮</span>
+          <button data-dbg="debug-continue" id="dbg-tb-continue" title="계속 (F5)"></button>
+          <button data-dbg="debug-step-over" title="건너뛰기 (F10)"><svg viewBox="0 0 16 16"><path d="M14.25 5.75v-4h-1.5v2.1A6.25 6.25 0 0 0 2 7.5h1.5a4.75 4.75 0 0 1 8.5-2.9h-2v1.5h4l.25-.35zM8 9a2 2 0 1 0 0 4 2 2 0 0 0 0-4z"/></svg></button>
+          <button data-dbg="debug-step-into" title="한 단계씩 코드 (F11)"><svg viewBox="0 0 16 16"><path d="M8 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM7.25 1h1.5v4.8l2-2 1.06 1.06L8 8.66 4.19 4.86 5.25 3.8l2 2V1z"/></svg></button>
+          <button data-dbg="debug-step-out" title="프로시저 나가기 (Shift+F11)"><svg viewBox="0 0 16 16"><path d="M8 9.5a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM8.75 8.5h-1.5V3.7l-2 2L4.19 4.64 8 .84l3.81 3.8-1.06 1.06-2-2v4.8z"/></svg></button>
+          <button data-dbg="debug-restart" title="다시 시작 (Ctrl+Shift+F5)"><svg viewBox="0 0 16 16"><path d="M12.75 8a4.75 4.75 0 0 1-8.8 2.48l-1.3.76A6.25 6.25 0 1 0 3.5 3.6V1.75H2v4h4v-1.5H4.47A4.75 4.75 0 0 1 12.75 8z"/></svg></button>
+          <button data-dbg="debug-stop" class="dbg-stop" title="중지 (Shift+F5)"><svg viewBox="0 0 16 16"><path d="M3 3h10v10H3z"/></svg></button>
+        </div>
+        <div id="editor-groups">
+          <div class="group" id="group-0">
+            <div class="tab-row">
+              <div class="tabs"></div>
+              <div class="tab-actions">
+                <button class="md-btn" title="마크다운 미리보기 (Ctrl+Shift+V)" hidden>
+                  <svg viewBox="0 0 16 16"><path d="M1.5 3h13l.5.5v9l-.5.5h-13l-.5-.5v-9l.5-.5zM2 4v8h12V4H2zm1.5 6.5v-5h1.2L6 7.2l1.3-1.7h1.2v5H7.3V7.4L6 9.1 4.7 7.4v3.1H3.5zm7.6.2L8.8 8.5h1.4V5.5h1.6v3h1.4l-2.1 2.2z"/></svg>
+                </button>
+                <button class="run-btn" title="현재 파일 실행 (Ctrl+F5)" hidden>
+                  <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>
+                </button>
+                <button class="split-btn" title="편집기 분할 (Ctrl+\)">
+                  <svg viewBox="0 0 16 16"><path d="M14 1H3L2 2v11l1 1h11l1-1V2l-1-1zM8 13H3V2h5v11zm6 0H9V2h5v11z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="editor-wrap"><div class="editor-host"></div></div>
+          </div>
+          <div id="group-splitter" title="드래그해서 크기 조절 (더블클릭: 반반)" hidden></div>
+          <div class="group" id="group-1" hidden>
+            <div class="tab-row">
+              <div class="tabs"></div>
+              <div class="tab-actions">
+                <button class="md-btn" title="마크다운 미리보기 (Ctrl+Shift+V)" hidden>
+                  <svg viewBox="0 0 16 16"><path d="M1.5 3h13l.5.5v9l-.5.5h-13l-.5-.5v-9l.5-.5zM2 4v8h12V4H2zm1.5 6.5v-5h1.2L6 7.2l1.3-1.7h1.2v5H7.3V7.4L6 9.1 4.7 7.4v3.1H3.5zm7.6.2L8.8 8.5h1.4V5.5h1.6v3h1.4l-2.1 2.2z"/></svg>
+                </button>
+                <button class="run-btn" title="현재 파일 실행 (Ctrl+F5)" hidden>
+                  <svg viewBox="0 0 16 16"><path d="M4 2.5v11l9-5.5z"/></svg>
+                </button>
+                <button class="split-btn" title="편집기 분할 (Ctrl+\)">
+                  <svg viewBox="0 0 16 16"><path d="M14 1H3L2 2v11l1 1h11l1-1V2l-1-1zM8 13H3V2h5v11zm6 0H9V2h5v11z"/></svg>
+                </button>
+              </div>
+            </div>
+            <div class="editor-wrap"><div class="editor-host"></div></div>
+          </div>
+        </div>
+        <div id="md-splitter" hidden></div>
+        <section id="md-preview" hidden>
+          <div class="md-head">
+            <span class="md-title"></span>
+            <span class="spacer"></span>
+            <button id="md-close" title="미리보기 닫기">✕</button>
+          </div>
+          <iframe id="md-frame" sandbox="allow-same-origin" title="마크다운 미리보기"></iframe>
+        </section>
+        <div id="welcome">
+          <div class="wl-wrap">
+            <div class="wl-head">
+              <div class="wl-logo">&lt;/&gt;</div>
+              <div>
+                <h1>Mini Code</h1>
+                <p class="sub">한국어로 쓰는 AI 코드 편집기</p>
+              </div>
+            </div>
+            <div class="wl-cols">
+              <div class="wl-col">
+                <h2>시작하기</h2>
+                <ul class="wl-actions">
+                  <li data-cmd="new-python-project" class="wl-primary"><span class="file-icon py"></span><span class="wl-label">새 Python 프로젝트</span><span class="wl-desc">가상환경까지 한 번에</span></li>
+                  <li data-cmd="github-clone"><span class="wl-gh">☁</span><span class="wl-label">GitHub 에서 가져오기</span><span class="wl-desc">내 저장소 받아서 열기</span></li>
+                  <li data-cmd="open-folder"><span class="file-icon folder"></span><span class="wl-label">폴더 열기</span><kbd>Ctrl+Alt+O</kbd></li>
+                  <li data-cmd="open-file"><span class="file-icon other"></span><span class="wl-label">파일 열기</span><kbd>Ctrl+O</kbd></li>
+                  <li data-cmd="new-file"><span class="file-icon txt"></span><span class="wl-label">새 파일</span><kbd>Ctrl+N</kbd></li>
+                  <li data-cmd="ai-chat"><span class="wl-ai">✦</span><span class="wl-label">AI 에게 물어보기</span><kbd>Ctrl+Alt+I</kbd></li>
+                </ul>
+                <div id="recent" hidden>
+                  <h2>최근 폴더</h2>
+                  <ul></ul>
+                </div>
+              </div>
+              <div class="wl-col">
+                <h2>내 개발 환경 <a class="wl-link" data-cmd="setup-check">자세히</a></h2>
+                <div id="wl-env"><div class="wl-env-row muted">점검 중…</div></div>
+                <h2>알아 두면 좋은 단축키</h2>
+                <ul class="wl-keys">
+                  <li><kbd>F5</kbd><span>지금 파일 실행</span></li>
+                  <li><kbd>Ctrl+.</kbd><span>빨간 밑줄에서 빠른 수정 · AI로 고치기</span></li>
+                  <li><kbd>Ctrl+P</kbd><span>파일 이름으로 찾아 열기</span></li>
+                  <li><kbd>Ctrl+Shift+P</kbd><span>모든 명령 찾기</span></li>
+                  <li><kbd>Ctrl+`</kbd><span>터미널 열기·닫기</span></li>
+                  <li><kbd>Ctrl+Shift+F</kbd><span>폴더 전체에서 찾기</span></li>
+                </ul>
+              </div>
+            </div>
+            <p class="hint">파일이나 폴더를 창에 끌어다 놓아도 됩니다.</p>
+          </div>
+        </div>
+      </div>
+
+      <div id="term-splitter" title="드래그해서 높이 조절 (더블클릭: 기본값)" hidden></div>
+      <section id="terminal-panel" hidden>
+        <div class="term-header">
+          <button class="panel-tab" data-panel="problems" title="문제 (Ctrl+Shift+M)">문제<span id="problems-badge" class="panel-badge" hidden>0</span></button>
+          <button class="panel-tab" data-panel="debug" title="디버그 콘솔 (Ctrl+Shift+Y)">디버그 콘솔</button>
+          <button class="panel-tab active" data-panel="terminal" title="터미널 (Ctrl+`)">터미널</button>
+          <div id="term-tabs"></div>
+          <span class="spacer"></span>
+          <span id="term-actions">
+            <button id="term-new" title="새 터미널 (Ctrl+Shift+`)">＋</button>
+            <button id="term-kill" title="터미널 종료">🗑</button>
+          </span>
+          <button id="term-hide" title="패널 숨기기">✕</button>
+        </div>
+        <div id="term-body"></div>
+        <div id="problems-body" hidden></div>
+        <div id="debug-body" hidden>
+          <div id="dbg-console-out"></div>
+          <div id="dbg-console-in"><span>›</span><input id="dbg-console-input" placeholder="식 계산 (디버깅 중 멈췄을 때, ↑↓: 이전 입력)" spellcheck="false" /></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <footer id="status">
+    <span id="status-branch" class="status-btn" title="브랜치 (클릭: 바꾸기)" hidden></span>
+    <span id="status-problems" class="status-btn" title="문제 (Ctrl+Shift+M)"></span>
+    <span id="status-file"></span>
+    <span class="spacer"></span>
+    <span id="status-update" class="status-btn" hidden></span>
+    <span id="status-mcp" class="status-btn" hidden></span>
+    <span id="status-lsp" hidden></span>
+    <span id="status-pos"></span>
+    <span>UTF-8</span>
+    <span id="status-lang"></span>
+  </footer>
+
+  <div id="ctx-menu" hidden></div>
+
+  <div id="quick-open" class="quick-pick" hidden>
+    <input id="qo-input" placeholder="이름으로 파일 검색 (파일:줄번호 로 줄 이동)" spellcheck="false" />
+    <div id="qo-list" class="qp-list"></div>
+  </div>
+
+  <div id="settings" hidden>
+    <div class="settings-box">
+      <div class="settings-head">
+        <span class="settings-title">설정</span>
+        <input id="settings-search" placeholder="설정 검색" spellcheck="false" />
+        <button id="settings-close" title="닫기 (Esc)">✕</button>
+      </div>
+      <div id="settings-list"></div>
+    </div>
+  </div>
+
+  <div id="cmd-palette" class="quick-pick" hidden>
+    <input id="cp-input" placeholder="실행할 명령 이름 입력" spellcheck="false" />
+    <div id="cp-list" class="qp-list"></div>
+  </div>
+
+  <div id="theme-picker" class="quick-pick" hidden>
+    <input placeholder="색 테마 선택 (방향키로 미리보기)" spellcheck="false" />
+    <div class="qp-list"></div>
+  </div>
+
+  <!-- xterm 은 AMD 로더보다 먼저 불러와야 전역(Terminal, FitAddon)으로 잡힌다 -->
+  <script src="../node_modules/@xterm/xterm/lib/xterm.js"></script>
+  <script src="../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
+  <!-- AMD 로더보다 먼저 불러야 전역 marked 로 잡힌다 -->
+  <script src="../node_modules/marked/lib/marked.umd.js"></script>
+  <script src="../node_modules/monaco-editor/min/vs/loader.js"></script>
+  <script>
+    // 워커(언어 서비스)도 찾을 수 있도록 절대 경로로 지정
+    var vsPath = new URL('../node_modules/monaco-editor/min/vs', location.href).href;
+    require.config({ paths: { vs: vsPath } });
+
+    // 앱 스크립트는 순서대로 불러온다 (앞 파일의 전역을 뒤 파일이 쓴다).
+    var appScripts = ['renderer', 'python', 'themes', 'explorer', 'terminal', 'run', 'search', 'extensions', 'quickopen', 'lsp', 'lspfeatures', 'format', 'problems', 'outline', 'mdpreview', 'settings', 'menubar', 'palette', 'ai', 'debug', 'mcp', 'git', 'quickdiff', 'update', 'setup', 'packages', 'errhelp', 'libs', 'welcome', 'github', 'history', 'experiment', 'app'];
+    function loadNext(i) {
+      if (i >= appScripts.length) return;
+      var s = document.createElement('script');
+      s.src = '../dist/renderer/' + appScripts[i] + '.js';
+      s.onload = function () { loadNext(i + 1); };
+      document.body.appendChild(s);
+    }
+
+    // 한국어 메시지를 먼저 불러온 뒤 에디터를 로드한다.
+    require(['vs/nls.messages.ko'], function () {
+      require(['vs/editor/editor.main'], function () { loadNext(0); });
+    });
+  </script>
+</body>
+</html>

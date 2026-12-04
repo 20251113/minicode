@@ -1,0 +1,102 @@
+{
+  "id": "cpp",
+  "name": "C / C++",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "C",
+  "color": "#659ad2",
+  "description": "C(.c)와 C++(.cpp) 파일을 인식하고 색을 입혀요. 실행하면 gcc/g++ 로 컴파일한 뒤 바로 실행해요.",
+  "highlights": [
+    "컴파일 + 실행 한 번에",
+    "헤더 라이브러리 자동 설치 (include)"
+  ],
+  "languages": [
+    {
+      "id": "c",
+      "name": "C",
+      "extensions": [
+        ".c",
+        ".h"
+      ],
+      "grammar": "builtin"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "extensions": [
+        ".cpp",
+        ".cc",
+        ".cxx",
+        ".c++",
+        ".hpp",
+        ".hh",
+        ".hxx",
+        ".h++"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [
+        ".c"
+      ],
+      "build": "gcc {file} -I include {cflags} -o {out} {ldflags}",
+      "command": "{exe}"
+    },
+    {
+      "extensions": [
+        ".cpp",
+        ".cc",
+        ".cxx",
+        ".c++"
+      ],
+      "build": "g++ {file} -I include {cflags} -o {out} {ldflags}",
+      "command": "{exe}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "GCC (MinGW)",
+      "command": "gcc",
+      "args": [
+        "--version"
+      ],
+      "install": {
+        "winget": "BrechtSanders.WinLibs.POSIX.UCRT",
+        "url": "https://winlibs.com/",
+        "note": "설치한 뒤 Mini Code 를 다시 켜야 gcc 를 찾을 수 있어요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "clangd",
+    "label": "clangd"
+  },
+  "snippets": [
+    {
+      "language": "c",
+      "prefix": "main",
+      "body": "#include <stdio.h>\n\nint main(void) {\n\t$0\n\treturn 0;\n}\n",
+      "description": "C 시작 코드"
+    },
+    {
+      "language": "cpp",
+      "prefix": "main",
+      "body": "#include <iostream>\nusing namespace std;\n\nint main() {\n\t$0\n\treturn 0;\n}\n",
+      "description": "C++ 시작 코드"
+    },
+    {
+      "language": "c",
+      "prefix": "fori",
+      "body": "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t$0\n}",
+      "description": "for 반복문"
+    },
+    {
+      "language": "cpp",
+      "prefix": "fori",
+      "body": "for (int ${1:i} = 0; ${1:i} < ${2:n}; ${1:i}++) {\n\t$0\n}",
+      "description": "for 반복문"
+    }
+  ]
+}

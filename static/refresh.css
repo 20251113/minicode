@@ -1,0 +1,138 @@
+/* =====================================================================
+   비주얼 업데이트 (차분한 모던, 각진 모서리)
+   style.css 뒤에 불러와 덮어쓴다. 색은 모두 테마 변수(themes.ts)를 따른다.
+   ===================================================================== */
+
+/* 각진 모서리: 둥근 모서리를 모두 없앤다 (중단점 점만 예외) */
+*, *::before, *::after { border-radius: 0 !important; }
+.bp-glyph::before, .bp-hint::before, .bp-dot::before { border-radius: 50% !important; }
+
+/* 얇은 스크롤바 */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(128, 128, 128, 0.18); border: 2px solid transparent; background-clip: content-box; }
+::-webkit-scrollbar-thumb:hover { background-color: rgba(128, 128, 128, 0.32); }
+::-webkit-scrollbar-corner { background: transparent; }
+
+/* 영역 구분은 색 차이 대신 얇은 선으로 */
+#titlebar { border-bottom: 1px solid var(--border); }
+#activity-bar { border-right: 1px solid var(--border); }
+#sidebar { border-right: 1px solid var(--border); }
+.tab-row { border-bottom: 1px solid var(--border); height: 36px; }
+
+/* 액티비티 바: 활성 표시는 포인트 색 막대 */
+#activity-bar .act { height: 46px; border-left-width: 2px; }
+#activity-bar .act.active { color: var(--fg-strong); border-left-color: var(--accent); background: var(--list-hover); }
+#activity-bar svg { width: 22px; height: 22px; }
+
+/* 사이드바 머리글 */
+.side-header { padding: 12px 16px 8px; font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; }
+.folder-title { height: 26px; letter-spacing: 0.4px; }
+
+/* 탐색기 줄: 조금 더 여유 있게 */
+.tree-item { height: 24px; gap: 6px; }
+.tree-item.active-file { background: var(--list-active); box-shadow: inset 2px 0 0 var(--accent); }
+
+/* 탭: 활성 탭은 위쪽 포인트 선 + 편집기와 같은 바탕 */
+.tab { border-right: 1px solid var(--border); padding: 0 8px 0 14px; gap: 8px; }
+.tab.active { background: var(--editor-bg); box-shadow: inset 0 2px 0 var(--accent); }
+.group:not(.focused) .tab.active { box-shadow: inset 0 2px 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+.tab:not(.active):hover { color: var(--fg); background: var(--list-hover); }
+
+/* 상태 표시줄: 강한 파랑 대신 차분한 바탕 */
+#status { height: 24px; background: var(--activity-bg); color: var(--muted); border-top: 1px solid var(--border); gap: 14px; }
+#status .status-btn:hover { background: var(--toolbar-hover); color: var(--fg-strong); }
+#status-branch { color: var(--fg); }
+#status-mcp.active { background: transparent; color: var(--accent); }
+#status-mcp.error { color: var(--error); }
+
+/* 터미널 패널 */
+#terminal-panel { border-top: 1px solid var(--border); }
+
+/* 메뉴·우클릭 메뉴·빠른 선택 창: 각진 카드 + 그림자 */
+#ctx-menu, .menu-dropdown, .quick-pick { border: 1px solid var(--border); box-shadow: 0 8px 28px var(--shadow); }
+.ctx-item, .md-item { margin: 0; }
+.ctx-item:hover, .md-item.selected { background: var(--list-focus); color: var(--fg-strong); box-shadow: inset 2px 0 0 var(--accent); }
+
+/* ---------- 파일 아이콘: 종류별 글자 타일 ---------- */
+.file-icon { width: 16px; height: 16px; position: relative; }
+.file-icon::before {
+  content: ''; box-sizing: border-box; width: 14px; height: 14px; display: flex; align-items: center; justify-content: center;
+  font: 700 8px/1 'Segoe UI', Arial, sans-serif; letter-spacing: -0.2px; color: #fff; background: #59606b;
+}
+/* 종류를 모르는 파일: 빈 문서 모양 */
+.file-icon.other::before, .file-icon.txt::before {
+  width: 11px; height: 14px; background: transparent; border: 1.5px solid #7b818c; color: #7b818c;
+}
+.file-icon.txt::before { content: '≡'; font-size: 10px; font-weight: 400; }
+/* 폴더: 탭이 달린 각진 폴더 (열리면 밝게) */
+.file-icon.folder::before {
+  width: 15px; height: 12px; background: #b99558; margin-top: 1px;
+  clip-path: polygon(0 0, 40% 0, 52% 16%, 100% 16%, 100% 100%, 0 100%);
+}
+.tree-item:has(.twisty.open) .file-icon.folder::before { background: #8f7444; }
+.tree-item:has(.twisty.open) .file-icon.folder::after {
+  content: ''; position: absolute; left: 2px; top: 7px; width: 14px; height: 7px; background: #d6b273;
+  clip-path: polygon(16% 0, 100% 0, 86% 100%, 0 100%);
+}
+.file-icon.py::before { content: 'PY'; background: #3a6ea5; color: #ffd75e; }
+.file-icon.js::before { content: 'JS'; background: #e3c93f; color: #1d1d1d; }
+.file-icon.ts::before { content: 'TS'; background: #3178c6; }
+.file-icon.json::before { content: '{}'; background: #8d7a24; font-size: 8px; }
+.file-icon.npm::before { content: 'N'; background: #c23a36; font-size: 9px; }
+.file-icon.html::before { content: '<>'; background: #d9502e; }
+.file-icon.css::before { content: '#'; background: #6b58c2; font-size: 9px; }
+.file-icon.md::before { content: 'MD'; background: #3f7fa8; }
+.file-icon.c::before { content: 'C'; background: #4f7fbf; font-size: 9px; }
+.file-icon.cs::before { content: 'C#'; background: #6b2c8a; }
+.file-icon.java::before { content: 'J'; background: #b0701c; font-size: 9px; }
+.file-icon.go::before { content: 'GO'; background: #1aa3c8; }
+.file-icon.rs::before { content: 'RS'; background: #b8693a; }
+.file-icon.gd::before { content: 'GD'; background: #478cbf; }
+.file-icon.sh::before { content: '>_'; background: #3c6e3c; }
+.file-icon.img::before { content: '▲'; background: #8a64b8; font-size: 8px; }
+.file-icon.cfg::before { content: '⚙'; background: #646b76; font-size: 9px; font-weight: 400; }
+.file-icon.xml::before { content: '<>'; background: #b5652a; }
+.file-icon.sql::before { content: 'DB'; background: #c27c32; }
+.file-icon.nb::before { content: 'NB'; background: #d86f2c; }
+.file-icon.vue::before { content: 'V'; background: #3fa877; font-size: 9px; }
+.file-icon.php::before { content: 'P'; background: #6f7bb0; font-size: 9px; }
+.file-icon.rb::before { content: 'RB'; background: #b5302a; }
+.file-icon.kt::before { content: 'K'; background: #8457cf; font-size: 9px; }
+.file-icon.lua::before { content: 'LU'; background: #34357a; }
+.file-icon.csv::before { content: '▦'; background: #3a8d55; font-size: 10px; font-weight: 400; }
+.file-icon.pdf::before { content: 'PD'; background: #b93a3a; }
+.file-icon.zip::before { content: 'ZP'; background: #7d6d50; }
+.file-icon.git::before { content: 'G'; background: #d9573f; font-size: 9px; }
+.file-icon.lock::before { content: 'LK'; background: #59606b; }
+.file-icon.exe::before { content: 'EX'; background: #4d5562; }
+.file-icon.license::before { content: '©'; background: #9a8a35; font-size: 9px; }
+
+/* ---------- AI 채팅 패널 ---------- */
+#ai-messages { padding: 12px; gap: 14px; }
+.ai-msg { line-height: 1.6; }
+.ai-msg.user {
+  align-self: stretch; max-width: none; background: var(--list-hover); color: var(--fg-strong);
+  border-left: 2px solid var(--accent); padding: 8px 12px;
+}
+.ai-chip { color: var(--muted); opacity: 1; }
+.ai-msg.assistant { padding: 0 2px; }
+.ai-msg.note { font-size: 11.5px; }
+.ai-msg.note.error { border-left: 2px solid var(--error); padding: 6px 10px; background: rgba(224, 108, 108, 0.08); }
+.ai-body :not(pre) > code { background: var(--list-active); padding: 1px 5px; }
+.ai-code-bar { background: var(--activity-bg); padding: 3px 4px 3px 10px; letter-spacing: 0.3px; }
+.ai-code-bar button { padding: 2px 8px; }
+.ai-code pre { padding: 10px 12px; background: var(--activity-bg); }
+#ai-compose { padding: 8px 10px 10px; gap: 6px; background: var(--sidebar-bg); }
+#ai-input { padding: 8px 10px; min-height: 56px; background: var(--editor-bg); line-height: 1.5; }
+#ai-send { padding: 5px 16px; font-weight: 600; }
+.ai-msg.note.ai-perm { border: 1px solid var(--border); border-left: 2px solid var(--accent); background: var(--list-hover); padding: 10px 12px; }
+.ai-msg.note.ai-perm.answered { border-left-color: var(--border); }
+.ai-perm-detail { background: var(--activity-bg); border: 1px solid var(--border); }
+.ai-perm-buttons button { padding: 4px 12px; }
+.ai-perm-buttons button.primary { background: var(--button-bg); border-color: var(--button-bg); }
+#ai-progress { border: 1px solid var(--border); border-left: 2px solid var(--accent); background: var(--list-hover); margin: 0 10px 8px; }
+
+/* 환경 점검 창·줄 옆 미리보기 버튼도 같은 톤으로 */
+.setup-dialog { border: 1px solid var(--border); }
+.setup-dialog button.primary, .qd-peek-head button.primary { background: var(--button-bg); border-color: var(--button-bg); }

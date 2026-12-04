@@ -1,0 +1,111 @@
+{
+  "id": "javascript",
+  "name": "JavaScript / TypeScript",
+  "version": "1.0.0",
+  "author": "Mini Code",
+  "icon": "JS",
+  "color": "#f0db4f",
+  "description": "JavaScript(.js)와 TypeScript(.ts) 파일을 인식하고 색을 입혀요. 자동완성과 오류 표시가 내장돼 있고, Node.js 로 실행해요.",
+  "highlights": [
+    "다운로드 없이 바로 사용",
+    "라이브러리 자동 설치 (npm · bun · pnpm · yarn)"
+  ],
+  "languages": [
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs",
+        ".jsx"
+      ],
+      "grammar": "builtin"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "extensions": [
+        ".ts",
+        ".mts",
+        ".cts",
+        ".tsx"
+      ],
+      "grammar": "builtin"
+    }
+  ],
+  "run": [
+    {
+      "extensions": [".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"],
+      "projectFile": "bun.lock",
+      "command": "bun {path}",
+      "needs": { "name": "Bun", "command": "bun", "args": ["--version"], "install": { "winget": "Oven-sh.Bun", "url": "https://bun.sh/", "note": "이 프로젝트는 Bun 을 써요." } }
+    },
+    {
+      "extensions": [".js", ".mjs", ".cjs", ".ts", ".mts", ".cts", ".jsx", ".tsx"],
+      "projectFile": "bun.lockb",
+      "command": "bun {path}",
+      "needs": { "name": "Bun", "command": "bun", "args": ["--version"], "install": { "winget": "Oven-sh.Bun", "url": "https://bun.sh/", "note": "이 프로젝트는 Bun 을 써요." } }
+    },
+    {
+      "extensions": [
+        ".js",
+        ".mjs",
+        ".cjs"
+      ],
+      "command": "node {file}"
+    },
+    {
+      "extensions": [
+        ".ts",
+        ".mts",
+        ".cts"
+      ],
+      "command": "npx --yes tsx {file}"
+    }
+  ],
+  "tools": [
+    {
+      "name": "Node.js",
+      "command": "node",
+      "args": [
+        "--version"
+      ],
+      "install": {
+        "winget": "OpenJS.NodeJS.LTS",
+        "url": "https://nodejs.org/",
+        "note": "TypeScript 는 처음 실행할 때 tsx 를 자동으로 내려받아요."
+      }
+    }
+  ],
+  "languageServer": {
+    "builtin": "monaco",
+    "label": "내장 TypeScript 엔진"
+  },
+  "snippets": [
+    {
+      "language": "javascript",
+      "prefix": "log",
+      "body": "console.log($0);",
+      "description": "console.log"
+    },
+    {
+      "language": "typescript",
+      "prefix": "log",
+      "body": "console.log($0);",
+      "description": "console.log"
+    },
+    {
+      "language": "javascript",
+      "prefix": "afn",
+      "body": "const ${1:name} = (${2}) => {\n\t$0\n};",
+      "description": "화살표 함수"
+    },
+    {
+      "language": "typescript",
+      "prefix": "afn",
+      "body": "const ${1:name} = (${2}) => {\n\t$0\n};",
+      "description": "화살표 함수"
+    }
+  ]
+}
